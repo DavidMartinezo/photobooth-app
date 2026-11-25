@@ -32,7 +32,10 @@ fun CameraPreview(attempt: Int, onError: (Throwable) -> Unit, modifier: Modifier
 
     LaunchedEffect(attempt, lifecycleOwner) {
         try {
-            controller.startPreview(lifecycleOwner, previewView.surfaceProvider)
+            controller.startPreview(lifecycleOwner, previewView.surfaceProvider) { error ->
+                Log.e("CameraPreview", "La cámara falló", error)
+                currentOnError(error)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -28,19 +28,24 @@ fun BoothApp(shouldShowCameraRationale: () -> Boolean) {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(context.hasCameraPermission()) }
     var askedBefore by rememberSaveable { mutableStateOf(false) }
+    // Se guarda como estado para que un segundo "No permitir" sí cambie la pantalla
+    // (de "Permitir cámara" a "Abrir ajustes").
+    var rationale by remember { mutableStateOf(shouldShowCameraRationale()) }
 
     // Al volver de los ajustes de Android el permiso pudo haber cambiado.
     LifecycleResumeEffect(Unit) {
         granted = context.hasCameraPermission()
+        rationale = shouldShowCameraRationale()
         onPauseOrDispose { }
     }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         askedBefore = true
         granted = it
+        rationale = shouldShowCameraRationale()
     }
 
-    val state = cameraPermissionState(granted, askedBefore, shouldShowCameraRationale())
+    val state = cameraPermissionState(granted, askedBefore, rationale)
 
     LaunchedEffect(state) {
         if (state == CameraPermission.Pedir) launcher.launch(Manifest.permission.CAMERA)
