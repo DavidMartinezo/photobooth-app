@@ -1,0 +1,28 @@
+# Gradle / build
+.gradle/
+build/
+**/build/
+.kotlin/
+
+# Local config (SDK path, código maestro and other secrets) — never commit
+local.properties
+*.keystore
+*.jks
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Installers / binaries that don't belong in the repo
+*.exe
+*.apk
+*.aab
