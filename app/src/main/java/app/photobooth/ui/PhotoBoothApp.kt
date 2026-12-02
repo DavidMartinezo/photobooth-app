@@ -22,7 +22,7 @@ import app.photobooth.R
 import app.photobooth.camera.CameraPermission
 import app.photobooth.camera.cameraPermissionState
 
-/** App root: camera permission first, then the Home screen. */
+/** App root: camera permission first, then the booth. */
 @Composable
 fun PhotoBoothApp(shouldShowCameraRationale: () -> Boolean) {
     val context = LocalContext.current
@@ -52,7 +52,7 @@ fun PhotoBoothApp(shouldShowCameraRationale: () -> Boolean) {
     }
 
     when (state) {
-        CameraPermission.Granted -> HomeScreen()
+        CameraPermission.Granted -> BoothScreen()
         CameraPermission.NotAskedYet -> Unit // Android's permission dialog is on top.
         CameraPermission.Denied -> FriendlyMessage(
             title = R.string.camera_permission_title,

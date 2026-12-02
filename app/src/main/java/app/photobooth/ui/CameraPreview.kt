@@ -18,21 +18,19 @@ private const val TAG = "CameraPreview"
 
 /**
  * Full-screen front camera preview. PreviewView mirrors it automatically, which is what
- * guests expect to see while they pose.
- *
- * Changing [retryKey] tries to turn the camera on again.
+ * guests expect to see while they pose. The camera is turned on each time this enters the
+ * screen, so leaving it (e.g. for an error message) and coming back retries.
  */
 @Composable
-fun CameraPreview(retryKey: Int, onError: (Throwable) -> Unit, modifier: Modifier = Modifier) {
+fun CameraPreview(controller: CameraController, onError: (Throwable) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnError by rememberUpdatedState(onError)
-    val controller = remember(context) { CameraController(context) }
     val previewView = remember(context) {
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
     }
 
-    LaunchedEffect(retryKey, lifecycleOwner) {
+    LaunchedEffect(controller, lifecycleOwner) {
         try {
             controller.startPreview(lifecycleOwner, previewView.surfaceProvider) { error ->
                 Log.e(TAG, "Camera failed", error)
