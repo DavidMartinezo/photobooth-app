@@ -4,6 +4,7 @@ import app.photobooth.camera.PhotoCamera
 import app.photobooth.composer.SheetComposer
 import app.photobooth.printing.PhotoPrinter
 import app.photobooth.storage.PhotoStorage
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlin.time.Duration
 
@@ -52,8 +53,12 @@ class FakeStorage(private val journal: MutableList<String>) : PhotoStorage<Strin
 class FakePrinter(private val journal: MutableList<String>) : PhotoPrinter<String> {
     var failing = false
 
+    /** The printer (or its dialog) never reports back. */
+    var hangs = false
+
     override suspend fun print(sheet: String) {
         if (failing) throw IllegalStateException("Printer out of paper")
+        if (hangs) awaitCancellation()
         journal += "printed $sheet"
     }
 }

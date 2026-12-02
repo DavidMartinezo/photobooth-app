@@ -37,6 +37,13 @@ class PhotoComposerTest {
 
     private fun Bitmap.colorAt(x: Int, y: Int) = getPixel(x, y) or 0xFF000000.toInt()
 
+    /** Checks the four corners and the center: a sheet filled edge to edge with [color]. */
+    private fun assertFilledWith(color: Int, sheet: Bitmap) {
+        for ((x, y) in listOf(10 to 10, 1190 to 10, 600 to 900, 10 to 1790, 1190 to 1790)) {
+            assertEquals("pixel ($x, $y)", color, sheet.colorAt(x, y))
+        }
+    }
+
     @Test
     fun `a wide photo fills the whole 4x6 sheet, cropping its sides`() = runTest {
         // Only the green middle fits a 2:3 crop of a 600x300 photo (x 200..400).
@@ -46,9 +53,7 @@ class PhotoComposerTest {
 
         assertEquals(1200, sheet.width)
         assertEquals(1800, sheet.height)
-        for ((x, y) in listOf(10 to 10, 1190 to 10, 600 to 900, 10 to 1790, 1190 to 1790)) {
-            assertEquals("pixel ($x, $y)", Color.GREEN, sheet.colorAt(x, y))
-        }
+        assertFilledWith(Color.GREEN, sheet)
     }
 
     @Test
@@ -70,8 +75,6 @@ class PhotoComposerTest {
 
         val sheet = composer.compose(photo)
 
-        for ((x, y) in listOf(10 to 10, 1190 to 10, 600 to 900, 10 to 1790, 1190 to 1790)) {
-            assertEquals("pixel ($x, $y)", Color.GREEN, sheet.colorAt(x, y))
-        }
+        assertFilledWith(Color.GREEN, sheet)
     }
 }

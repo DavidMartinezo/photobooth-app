@@ -57,14 +57,12 @@ fun PhotoBoothApp(shouldShowCameraRationale: () -> Boolean) {
         CameraPermission.Denied -> FriendlyMessage(
             title = R.string.camera_permission_title,
             message = R.string.camera_permission_message,
-            buttonText = R.string.camera_permission_allow,
-            onButtonClick = { launcher.launch(Manifest.permission.CAMERA) },
+            button = MessageButton(R.string.camera_permission_allow) { launcher.launch(Manifest.permission.CAMERA) },
         )
         CameraPermission.PermanentlyDenied -> FriendlyMessage(
             title = R.string.camera_permission_title,
             message = R.string.camera_permission_message_settings,
-            buttonText = R.string.camera_permission_open_settings,
-            onButtonClick = { context.openAppSettings() },
+            button = MessageButton(R.string.camera_permission_open_settings) { context.openAppSettings() },
         )
     }
 }

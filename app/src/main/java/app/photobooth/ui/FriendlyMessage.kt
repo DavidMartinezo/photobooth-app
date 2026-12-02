@@ -16,12 +16,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.photobooth.ui.theme.LocalBoothSizes
 
-/** Full-screen friendly message, with a single big button when [buttonText] is given. */
+/** The big button under a [FriendlyMessage]. */
+data class MessageButton(@StringRes val text: Int, val onClick: () -> Unit)
+
+/** Full-screen friendly message, with a single big [button] when one is given. */
 @Composable
 fun FriendlyMessage(
     @StringRes message: Int,
-    @StringRes buttonText: Int? = null,
-    onButtonClick: () -> Unit = {},
+    button: MessageButton? = null,
     modifier: Modifier = Modifier,
     @StringRes title: Int? = null,
 ) {
@@ -46,8 +48,8 @@ fun FriendlyMessage(
                 lineHeight = sizes.messageText * 1.3f,
                 textAlign = TextAlign.Center,
             )
-            if (buttonText != null) {
-                BigButton(text = stringResource(buttonText), onClick = onButtonClick)
+            if (button != null) {
+                BigButton(text = stringResource(button.text), onClick = button.onClick)
             }
         }
     }

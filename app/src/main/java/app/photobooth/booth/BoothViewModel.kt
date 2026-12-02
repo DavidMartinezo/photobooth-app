@@ -12,7 +12,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -28,6 +32,8 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     private val clock: BoothClock,
     /** Time for the group to step back and pose; operators will set it per event later. */
     private val countdownSeconds: Int = 7,
+    /** Where failures are reported for the developer; tests pass their own. */
+    private val logError: (String, Throwable) -> Unit = { message, error -> Log.e(TAG, message, error) },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<BoothState<OriginalPhoto, Sheet>>(BoothState.Home)
@@ -59,11 +65,29 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
             attempt(ErrorReason.Sheet) { storage.save(preview.original, preview.sheet) } ?: return@launch
             // If printing fails the sheet is already saved: the guest sees that the operator
             // will hand it over, for as long as the pickup message, and the booth goes on.
-            attempt(ErrorReason.Print) { printer.print(preview.sheet) }
+            attempt(ErrorReason.Print) { printWithTimeout(preview.sheet) }
             clock.wait(PICKUP_MESSAGE_DURATION)
             _state.value = BoothState.Home
         }
     }
+
+    /**
+     * Prints [sheet], but never waits longer than [PRINT_TIMEOUT]: if the printer (or its
+     * dialog) never reports back, the booth must not stay stuck in front of the guests.
+     */
+    private suspend fun printWithTimeout(sheet: Sheet) = coroutineScope {
+        val printing = async { printer.print(sheet) }
+        val timeout = launch { clock.wait(PRINT_TIMEOUT) }
+        val printed = select {
+            printing.onAwait { true }
+            timeout.onJoin { false }
+        }
+        printing.cancel()
+        timeout.cancel()
+        if (!printed) throw PrintTimeoutException()
+    }
+
+    private class PrintTimeoutException : Exception("The printer did not answer in $PRINT_TIMEOUT")
 
     /** The camera preview reported that the camera stopped working. */
     fun cameraFailed() {
@@ -93,7 +117,7 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     }
 
     private fun fail(reason: ErrorReason, error: Throwable): Nothing? {
-        Log.e(TAG, "Session step failed: $reason", error)
+        logError("Session step failed: $reason", error)
         _state.value = BoothState.Error(reason)
         return null
     }
@@ -103,5 +127,8 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
 
         /** How long "Pick up your photo" stays on screen. */
         val PICKUP_MESSAGE_DURATION = 5.seconds
+
+        /** Long enough for someone to go through Android's print dialog. */
+        val PRINT_TIMEOUT = 2.minutes
     }
 }

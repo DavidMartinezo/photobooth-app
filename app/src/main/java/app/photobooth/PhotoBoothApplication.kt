@@ -1,6 +1,7 @@
 package app.photobooth
 
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import app.photobooth.booth.BoothViewModel
 import app.photobooth.booth.SystemBoothClock
@@ -23,3 +24,7 @@ class PhotoBoothApplication : Application() {
         clock = SystemBoothClock,
     )
 }
+
+/** The app's single instances, from any screen or activity. */
+val Context.boothApp: PhotoBoothApplication
+    get() = applicationContext as PhotoBoothApplication

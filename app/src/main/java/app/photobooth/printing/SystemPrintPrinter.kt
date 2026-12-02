@@ -3,6 +3,7 @@ package app.photobooth.printing
 import android.app.Activity
 import android.graphics.Bitmap
 import androidx.print.PrintHelper
+import app.photobooth.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -35,11 +36,7 @@ class SystemPrintPrinter : PhotoPrinter<Bitmap> {
             colorMode = PrintHelper.COLOR_MODE_COLOR
         }
         suspendCancellableCoroutine { continuation ->
-            helper.printBitmap(JOB_NAME, sheet) { continuation.resume(Unit) }
+            helper.printBitmap(activity.getString(R.string.app_name), sheet) { continuation.resume(Unit) }
         }
-    }
-
-    private companion object {
-        const val JOB_NAME = "PhotoBooth"
     }
 }

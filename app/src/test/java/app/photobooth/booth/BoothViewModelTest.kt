@@ -29,6 +29,7 @@ class BoothViewModelTest {
             storage = FakeStorage(journal),
             printer = printer,
             clock = clock,
+            logError = { _, _ -> },
         )
     }
 
@@ -52,9 +53,14 @@ class BoothViewModelTest {
         assertEquals(List(7) { 1.seconds }, clock.waits)
     }
 
-    private fun takePhoto(photo: String) {
+    /** Starts a session and lets the whole countdown run: the camera is about to shoot. */
+    private fun countDown() {
         booth.startSession()
         repeat(7) { clock.advance() }
+    }
+
+    private fun takePhoto(photo: String) {
+        countDown()
         camera.deliver(photo)
     }
 
@@ -82,8 +88,7 @@ class BoothViewModelTest {
 
     @Test
     fun `if the camera fails while taking the photo the guest sees a friendly error and can try again`() {
-        booth.startSession()
-        repeat(7) { clock.advance() }
+        countDown()
 
         camera.fail()
 
@@ -119,6 +124,20 @@ class BoothViewModelTest {
 
         assertEquals(BoothState.Error(ErrorReason.Print), state)
         assertEquals(listOf("saved photo-1 + sheet[photo-1]"), journal)
+        clock.advance()
+        assertEquals(BoothState.Home, state)
+    }
+
+    @Test
+    fun `if the printer never answers the booth gives up, tells the guest the operator will hand it over, and goes back Home`() {
+        printer.hangs = true
+        takePhoto("photo-1")
+
+        booth.print()
+        assertEquals(BoothState.Printing, state)
+
+        clock.advance() // the print timeout runs out
+        assertEquals(BoothState.Error(ErrorReason.Print), state)
         clock.advance()
         assertEquals(BoothState.Home, state)
     }

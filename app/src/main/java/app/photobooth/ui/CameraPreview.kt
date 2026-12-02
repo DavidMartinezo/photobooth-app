@@ -3,6 +3,7 @@ package app.photobooth.ui
 import android.util.Log
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -19,7 +20,7 @@ private const val TAG = "CameraPreview"
 /**
  * Full-screen front camera preview. PreviewView mirrors it automatically, which is what
  * guests expect to see while they pose. The camera is turned on each time this enters the
- * screen, so leaving it (e.g. for an error message) and coming back retries.
+ * screen and off when it leaves, so coming back (e.g. after an error message) retries.
  */
 @Composable
 fun CameraPreview(controller: CameraController, onError: (Throwable) -> Unit, modifier: Modifier = Modifier) {
@@ -42,6 +43,10 @@ fun CameraPreview(controller: CameraController, onError: (Throwable) -> Unit, mo
             Log.e(TAG, "Could not turn on the camera", e)
             currentOnError(e)
         }
+    }
+
+    DisposableEffect(controller) {
+        onDispose { controller.stop() }
     }
 
     AndroidView(factory = { previewView }, modifier = modifier)

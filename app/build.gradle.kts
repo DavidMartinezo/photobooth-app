@@ -32,11 +32,6 @@ android {
     buildFeatures {
         compose = true
     }
-
-    testOptions {
-        // Lets plain JVM tests run code that calls android.util.Log.
-        unitTests.isReturnDefaultValues = true
-    }
 }
 
 dependencies {

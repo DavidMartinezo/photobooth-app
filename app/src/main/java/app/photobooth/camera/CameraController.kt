@@ -38,6 +38,13 @@ class CameraController(context: Context) : PhotoCamera<Bitmap> {
         )
         .build()
 
+    private var provider: ProcessCameraProvider? = null
+
+    /** Turns the camera off while the screen doesn't show it (sheet preview, messages). */
+    fun stop() {
+        provider?.unbindAll()
+    }
+
     /**
      * Shows the front camera preview on [surfaceProvider] and gets ready to take photos.
      *
@@ -50,7 +57,7 @@ class CameraController(context: Context) : PhotoCamera<Bitmap> {
         surfaceProvider: Preview.SurfaceProvider,
         onCriticalError: (Throwable) -> Unit,
     ) {
-        val provider = ProcessCameraProvider.awaitInstance(context)
+        val provider = ProcessCameraProvider.awaitInstance(context).also { this.provider = it }
         val preview = Preview.Builder().build().also { it.surfaceProvider = surfaceProvider }
         provider.unbindAll()
         val camera = provider.bindToLifecycle(

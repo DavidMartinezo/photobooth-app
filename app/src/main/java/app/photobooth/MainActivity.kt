@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemBars()
-        (application as PhotoBoothApplication).printer.attach(this)
+        boothApp.printer.attach(this)
 
         setContent {
             PhotoBoothTheme {
@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        (application as PhotoBoothApplication).printer.detach(this)
+        boothApp.printer.detach(this)
         super.onDestroy()
     }
 
