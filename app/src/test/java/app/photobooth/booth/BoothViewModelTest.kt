@@ -9,6 +9,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BoothViewModelTest {
@@ -39,22 +40,21 @@ class BoothViewModelTest {
     private val state get() = booth.state.value
 
     @Test
-    fun `starting a session counts down 3-2-1 and then takes the photo`() {
+    fun `starting a session counts down from 7, one second at a time, and then takes the photo`() {
         assertEquals(BoothState.Home, state)
 
         booth.startSession()
-        assertEquals(BoothState.Countdown(3), state)
-        clock.advance()
-        assertEquals(BoothState.Countdown(2), state)
-        clock.advance()
-        assertEquals(BoothState.Countdown(1), state)
-        clock.advance()
+        for (second in listOf(7, 6, 5, 4, 3, 2, 1)) {
+            assertEquals(BoothState.Countdown(second), state)
+            clock.advance()
+        }
         assertEquals(BoothState.Capturing, state)
+        assertEquals(List(7) { 1.seconds }, clock.waits)
     }
 
     private fun takePhoto(photo: String) {
         booth.startSession()
-        repeat(3) { clock.advance() }
+        repeat(7) { clock.advance() }
         camera.deliver(photo)
     }
 
@@ -83,7 +83,7 @@ class BoothViewModelTest {
     @Test
     fun `if the camera fails while taking the photo the guest sees a friendly error and can try again`() {
         booth.startSession()
-        repeat(3) { clock.advance() }
+        repeat(7) { clock.advance() }
 
         camera.fail()
 

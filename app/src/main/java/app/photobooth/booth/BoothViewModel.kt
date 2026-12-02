@@ -26,7 +26,8 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     private val storage: PhotoStorage<OriginalPhoto, Sheet>,
     private val printer: PhotoPrinter<Sheet>,
     private val clock: BoothClock,
-    private val countdownSeconds: Int = 3,
+    /** Time for the group to step back and pose; operators will set it per event later. */
+    private val countdownSeconds: Int = 7,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<BoothState<OriginalPhoto, Sheet>>(BoothState.Home)
