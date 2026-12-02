@@ -20,6 +20,7 @@ data class BoothSizes(
     val buttonTextMin: TextUnit,
     val buttonMinHeight: Dp,
     val buttonMaxWidth: Dp,
+    val countdownText: TextUnit,
 )
 
 private val PhoneSizes = BoothSizes(
@@ -30,6 +31,7 @@ private val PhoneSizes = BoothSizes(
     buttonTextMin = 16.sp,
     buttonMinHeight = 72.dp,
     buttonMaxWidth = 420.dp,
+    countdownText = 180.sp,
 )
 
 private val TabletSizes = BoothSizes(
@@ -40,6 +42,7 @@ private val TabletSizes = BoothSizes(
     buttonTextMin = 20.sp,
     buttonMinHeight = 96.dp,
     buttonMaxWidth = 560.dp,
+    countdownText = 300.sp,
 )
 
 val LocalBoothSizes = staticCompositionLocalOf { TabletSizes }

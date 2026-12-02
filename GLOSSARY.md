@@ -104,4 +104,5 @@ Las palabras de _Avoid_ aplican a la UI y la conversación en español, no a est
 | Impresión pendiente | `PendingPrint` |
 | Plantilla | `Template` |
 | Marco | `Frame` |
-| Pantalla de Inicio | `HomeScreen` |
+| Pantalla de Inicio | `BoothState.Home` |
+| Vista previa (de la hoja) | `BoothState.Preview` |

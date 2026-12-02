@@ -5,6 +5,18 @@
     <!-- Home -->
     <string name="home_take_photo">¡Tómate la foto!</string>
 
+    <!-- Session -->
+    <string name="preview_print">Imprimir</string>
+    <string name="preview_sheet_description">Tu foto, tal como se imprimirá</string>
+    <string name="printing_pick_up">Recoge tu foto 😊</string>
+
+    <!-- Saved photos: folder and file names the operator and the client see over USB -->
+    <string name="storage_no_event_folder">Sin evento</string>
+    <string name="storage_sheets_folder">hojas</string>
+    <string name="storage_originals_folder">originales</string>
+    <string name="storage_sheet_file_prefix">hoja</string>
+    <string name="storage_original_file_prefix">original</string>
+
     <!-- Camera permission -->
     <string name="camera_permission_title">Necesitamos la cámara</string>
     <string name="camera_permission_message">La cabina usa la cámara para tomar tus fotos. Toca el botón y elige “Permitir”.</string>
@@ -14,5 +26,7 @@
 
     <!-- Errors -->
     <string name="camera_error_message">No pudimos encender la cámara.</string>
+    <string name="sheet_error_message">No pudimos guardar tu foto.</string>
+    <string name="print_error_message">Estamos preparando tu foto, el operador te la entrega.</string>
     <string name="try_again">Volver a intentar</string>
 </resources>
