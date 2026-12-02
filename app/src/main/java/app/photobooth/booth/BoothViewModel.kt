@@ -33,10 +33,13 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     /** Time for the group to step back and pose; operators will set it per event later. */
     private val countdownSeconds: Int = 7,
     /** Copies printed of each sheet (1 or 2); operators will set it per event later. */
-    private val copiesPerSession: Int = 1,
+    copiesPerSession: Int = 1,
     /** Where failures are reported for the developer; tests pass their own. */
     private val logError: (String, Throwable) -> Unit = { message, error -> Log.e(TAG, message, error) },
 ) : ViewModel() {
+
+    /** A wrong setting must never mean a guest gets no photo (0) or a pile of them. */
+    private val copiesPerSession = copiesPerSession.coerceIn(1, 2)
 
     private val _state = MutableStateFlow<BoothState<OriginalPhoto, Sheet>>(BoothState.Home)
     val state: StateFlow<BoothState<OriginalPhoto, Sheet>> = _state.asStateFlow()
@@ -68,18 +71,20 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
 
     private fun takeAndPreview() {
         sessionJob = viewModelScope.launch {
-            for (second in countdownSeconds downTo 1) {
-                _state.value = BoothState.Countdown(second)
-                clock.wait(1.seconds)
-            }
+            countDown(countdownSeconds) { BoothState.Countdown(it) }
             _state.value = BoothState.Capturing
             val original = attempt(ErrorReason.Camera) { camera.takePhoto() } ?: return@launch
             val sheet = attempt(ErrorReason.Sheet) { composer.compose(original) } ?: return@launch
-            for (second in AUTO_PRINT_SECONDS downTo 1) {
-                _state.value = BoothState.Preview(original, sheet, second, canRetake = !retakeUsed)
-                clock.wait(1.seconds)
-            }
-            printPreview()
+            countDown(AUTO_PRINT_SECONDS) { BoothState.Preview(original, sheet, it, canRetake = !retakeUsed) }
+            printPreviewedSheet()
+        }
+    }
+
+    /** Shows [stateFor] each second left, from [seconds] down to 1. */
+    private suspend fun countDown(seconds: Int, stateFor: (secondsLeft: Int) -> BoothState<OriginalPhoto, Sheet>) {
+        for (second in seconds downTo 1) {
+            _state.value = stateFor(second)
+            clock.wait(1.seconds)
         }
     }
 
@@ -87,10 +92,10 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     fun print() {
         if (_state.value !is BoothState.Preview) return
         sessionJob?.cancel()
-        printPreview()
+        printPreviewedSheet()
     }
 
-    private fun printPreview() {
+    private fun printPreviewedSheet() {
         val preview = _state.value as? BoothState.Preview ?: return
         _state.value = BoothState.Printing
         viewModelScope.launch {
