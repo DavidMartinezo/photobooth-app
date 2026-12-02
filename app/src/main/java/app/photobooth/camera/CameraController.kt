@@ -8,15 +8,15 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.lifecycle.LifecycleOwner
 
-/** Enciende la cámara frontal (CameraX) ligada al ciclo de vida de la pantalla. */
+/** Turns on the front camera (CameraX), tied to the screen's lifecycle. */
 class CameraController(private val context: Context) {
 
     /**
-     * Muestra la vista previa de la cámara frontal en [surfaceProvider].
+     * Shows the front camera preview on [surfaceProvider].
      *
-     * Lanza una excepción si la cámara no se puede abrir. Si la cámara falla después
-     * (por ejemplo, se desconecta), avisa con [onCriticalError]. Los errores que CameraX
-     * recupera solo (cámara ocupada por otra app un momento) no se reportan.
+     * Throws if the camera can't be opened. If the camera fails later (e.g. it disconnects),
+     * reports it through [onCriticalError]. Errors CameraX recovers from on its own (camera
+     * briefly in use by another app) are not reported.
      */
     suspend fun startPreview(
         lifecycleOwner: LifecycleOwner,
@@ -33,7 +33,7 @@ class CameraController(private val context: Context) {
         cameraState.observe(lifecycleOwner) { state ->
             val error = state.error
             if (error != null && error.type == CameraState.ErrorType.CRITICAL) {
-                onCriticalError(IllegalStateException("Error de cámara ${error.code}", error.cause))
+                onCriticalError(IllegalStateException("Camera error ${error.code}", error.cause))
             }
         }
     }

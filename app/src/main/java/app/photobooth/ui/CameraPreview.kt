@@ -14,14 +14,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.photobooth.camera.CameraController
 import kotlinx.coroutines.CancellationException
 
+private const val TAG = "CameraPreview"
+
 /**
- * Vista previa de la cámara frontal a pantalla completa. PreviewView la espeja sola
- * (como un espejo), que es lo que el invitado espera ver mientras posa.
+ * Full-screen front camera preview. PreviewView mirrors it automatically, which is what
+ * guests expect to see while they pose.
  *
- * Cambiar [attempt] vuelve a intentar encender la cámara.
+ * Changing [retryKey] tries to turn the camera on again.
  */
 @Composable
-fun CameraPreview(attempt: Int, onError: (Throwable) -> Unit, modifier: Modifier = Modifier) {
+fun CameraPreview(retryKey: Int, onError: (Throwable) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnError by rememberUpdatedState(onError)
@@ -30,16 +32,16 @@ fun CameraPreview(attempt: Int, onError: (Throwable) -> Unit, modifier: Modifier
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
     }
 
-    LaunchedEffect(attempt, lifecycleOwner) {
+    LaunchedEffect(retryKey, lifecycleOwner) {
         try {
             controller.startPreview(lifecycleOwner, previewView.surfaceProvider) { error ->
-                Log.e("CameraPreview", "La cámara falló", error)
+                Log.e(TAG, "Camera failed", error)
                 currentOnError(error)
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e("CameraPreview", "No se pudo encender la cámara", e)
+            Log.e(TAG, "Could not turn on the camera", e)
             currentOnError(e)
         }
     }

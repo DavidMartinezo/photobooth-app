@@ -9,7 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import app.photobooth.ui.BoothApp
+import app.photobooth.ui.PhotoBoothApp
 import app.photobooth.ui.theme.PhotoBoothTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             PhotoBoothTheme {
-                BoothApp(
+                PhotoBoothApp(
                     shouldShowCameraRationale = {
                         shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
                     },
@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) hideSystemBars()
     }
 
-    /** Pantalla completa: las barras de Android solo aparecen si se desliza desde el borde. */
+    /** Full screen: Android's bars only appear when swiping in from the edge. */
     private fun hideSystemBars() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

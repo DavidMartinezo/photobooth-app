@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Tamaños de la cabina según el ancho de la pantalla: en tablet (≥ 600 dp) todo es grande
- * para leerse a 1 metro; en teléfono se reduce para que quepa.
+ * Booth sizes by screen width: on a tablet (>= 600 dp) everything is large so it can be
+ * read from 1 meter away; on a phone it shrinks so it fits.
  */
 data class BoothSizes(
     val screenPadding: Dp,

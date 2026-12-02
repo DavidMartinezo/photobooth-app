@@ -2,17 +2,17 @@
 <resources>
     <string name="app_name">PhotoBooth</string>
 
-    <!-- Inicio -->
-    <string name="inicio_tomate_la_foto">¡Tómate la foto!</string>
+    <!-- Home -->
+    <string name="home_take_photo">¡Tómate la foto!</string>
 
-    <!-- Permiso de cámara -->
-    <string name="permiso_camara_titulo">Necesitamos la cámara</string>
-    <string name="permiso_camara_mensaje">La cabina usa la cámara para tomar tus fotos. Toca el botón y elige “Permitir”.</string>
-    <string name="permiso_camara_mensaje_ajustes">El permiso de la cámara está desactivado. Ábrelo en los ajustes de Android y activa “Cámara”.</string>
-    <string name="permiso_camara_permitir">Permitir cámara</string>
-    <string name="permiso_camara_abrir_ajustes">Abrir ajustes</string>
+    <!-- Camera permission -->
+    <string name="camera_permission_title">Necesitamos la cámara</string>
+    <string name="camera_permission_message">La cabina usa la cámara para tomar tus fotos. Toca el botón y elige “Permitir”.</string>
+    <string name="camera_permission_message_settings">El permiso de la cámara está desactivado. Ábrelo en los ajustes de Android y activa “Cámara”.</string>
+    <string name="camera_permission_allow">Permitir cámara</string>
+    <string name="camera_permission_open_settings">Abrir ajustes</string>
 
-    <!-- Errores -->
-    <string name="camara_error_mensaje">No pudimos encender la cámara.</string>
-    <string name="volver_a_intentar">Volver a intentar</string>
+    <!-- Errors -->
+    <string name="camera_error_message">No pudimos encender la cámara.</string>
+    <string name="try_again">Volver a intentar</string>
 </resources>

@@ -7,7 +7,12 @@ Objetivos: aprender, operar el negocio propio y, más adelante, **vender cabinas
 Siempre hay un operador presente. La app debe ser simple, a prueba de errores y funcionar SIN internet.
 
 **Vocabulario:** usa los términos de [GLOSSARY.md](GLOSSARY.md) (Evento, Sesión, Hoja, Marco,
-Plantilla, Operador, Invitado…) en código, UI y conversación. Si un término nuevo se asienta, agrégalo ahí.
+Plantilla, Operador, Invitado…) en la UI y la conversación; en el código usa su nombre en inglés de la tabla
+"Nombres en código" del glosario. Si un término nuevo se asienta, agrégalo ahí.
+
+**Idioma del código:** todo el código va en inglés: nombres, comentarios, nombres de tests, claves de
+`strings.xml` y logs. Solo los textos que ve la gente (valores de `strings.xml`) van en español.
+Los documentos (`docs/`, ADRs, GLOSSARY.md, CLAUDE.md) siguen en español.
 
 ## Hardware objetivo
 - Tablet: Samsung Galaxy Tab A11+ (11", Android 15/16). Orientación vertical (portrait).

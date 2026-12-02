@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 import app.photobooth.ui.theme.LocalBoothSizes
 
 /**
- * Botón pensado para tocarse con el dedo y leerse a 1 metro. El texto siempre va en una
- * sola línea: si no cabe, la letra se achica hasta que quepa.
+ * Button meant to be tapped with a finger and read from 1 meter away. The text always
+ * stays on one line: if it doesn't fit, the font shrinks until it does.
  */
 @Composable
 fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {

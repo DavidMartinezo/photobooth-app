@@ -16,7 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.photobooth.ui.theme.LocalBoothSizes
 
-/** Mensaje amable a pantalla completa con un solo botón grande. */
+/** Full-screen friendly message with a single big button. */
 @Composable
 fun FriendlyMessage(
     @StringRes message: Int,

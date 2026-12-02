@@ -12,7 +12,7 @@ android {
     defaultConfig {
         applicationId = "app.photobooth"
         minSdk = 29
-        // 36, no 37: ver docs/adr/0001-target-sdk-36-para-fijar-vertical.md
+        // 36, not 37: see docs/adr/0001-target-sdk-36-para-fijar-vertical.md
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"

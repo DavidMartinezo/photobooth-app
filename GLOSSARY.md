@@ -79,3 +79,29 @@ _Avoid_: Template, tema, diseño
 **Marco**:
 Una plantilla ya personalizada para un evento (con su nombre, fecha, frase y colores). El invitado elige uno al empezar su sesión.
 _Avoid_: Frame, overlay, borde
+
+## Nombres en código
+
+El código va en inglés. Cada término se escribe así en nombres de clases, funciones y variables.
+Las palabras de _Avoid_ aplican a la UI y la conversación en español, no a estos nombres.
+
+| Término | En código |
+| --- | --- |
+| Cabina | `Booth` (la app completa: `PhotoBoothApp`) |
+| Operador | `Operator` |
+| Invitado | `Guest` |
+| Cliente | `Client` |
+| Código maestro | `MasterCode` |
+| Marca | `Brand` |
+| Evento | `Event` |
+| Duración contratada | `ContractedDuration` |
+| Extensión | `Extension` |
+| Sesión | `Session` |
+| Foto original | `OriginalPhoto` |
+| Hoja | `Sheet` |
+| Tira | `Strip` |
+| Copia | `Copy` |
+| Impresión pendiente | `PendingPrint` |
+| Plantilla | `Template` |
+| Marco | `Frame` |
+| Pantalla de Inicio | `HomeScreen` |

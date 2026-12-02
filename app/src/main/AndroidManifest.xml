@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- La cabina usa la cámara frontal; la trasera no hace falta. -->
+    <!-- The booth uses the front camera; the back camera is not needed. -->
     <uses-feature android:name="android.hardware.camera.front" android:required="true" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -12,8 +12,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PhotoBooth">
 
-        <!-- La cabina siempre está en vertical, también en tablets con Android 16.
-             Ver docs/adr/0001-target-sdk-36-para-fijar-vertical.md -->
+        <!-- The booth is always portrait, also on Android 16 tablets.
+             See docs/adr/0001-target-sdk-36-para-fijar-vertical.md -->
         <property
             android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
             android:value="true" />

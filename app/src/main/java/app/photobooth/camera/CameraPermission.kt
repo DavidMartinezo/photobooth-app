@@ -1,31 +1,31 @@
 package app.photobooth.camera
 
-/** Qué debe mostrar la cabina según el estado del permiso de cámara. */
+/** What the booth should show, given the state of the camera permission. */
 enum class CameraPermission {
-    /** La cámara se puede usar. */
-    Concedido,
+    /** The camera can be used. */
+    Granted,
 
-    /** Nunca se ha pedido: pedirlo ya. */
-    Pedir,
+    /** Never requested yet: request it now. */
+    NotAskedYet,
 
-    /** Se negó, pero Android deja volver a pedirlo: mensaje amable + "Permitir cámara". */
-    Negado,
+    /** Denied, but Android allows asking again: friendly message + "Allow camera". */
+    Denied,
 
-    /** Android ya no muestra el diálogo: mensaje + "Abrir ajustes". */
-    NegadoPermanente,
+    /** Android no longer shows the dialog: message + "Open settings". */
+    PermanentlyDenied,
 }
 
 /**
- * @param askedBefore si en esta ejecución ya se lanzó la solicitud del permiso.
- * @param shouldShowRationale lo que devuelve `shouldShowRequestPermissionRationale`.
+ * @param askedBefore whether the permission request was already launched in this run.
+ * @param shouldShowRationale what `shouldShowRequestPermissionRationale` returns.
  */
 fun cameraPermissionState(
     granted: Boolean,
     askedBefore: Boolean,
     shouldShowRationale: Boolean,
 ): CameraPermission = when {
-    granted -> CameraPermission.Concedido
-    !askedBefore -> CameraPermission.Pedir
-    shouldShowRationale -> CameraPermission.Negado
-    else -> CameraPermission.NegadoPermanente
+    granted -> CameraPermission.Granted
+    !askedBefore -> CameraPermission.NotAskedYet
+    shouldShowRationale -> CameraPermission.Denied
+    else -> CameraPermission.PermanentlyDenied
 }

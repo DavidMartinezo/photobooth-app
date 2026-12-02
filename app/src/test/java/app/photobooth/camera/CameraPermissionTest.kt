@@ -6,33 +6,33 @@ import org.junit.Test
 class CameraPermissionTest {
 
     @Test
-    fun `cuando el permiso esta concedido la cabina puede usar la camara`() {
+    fun `when the permission is granted the booth can use the camera`() {
         assertEquals(
-            CameraPermission.Concedido,
+            CameraPermission.Granted,
             cameraPermissionState(granted = true, askedBefore = true, shouldShowRationale = false),
         )
     }
 
     @Test
-    fun `la primera vez que abre la app se pide el permiso`() {
+    fun `on first launch the permission is requested`() {
         assertEquals(
-            CameraPermission.Pedir,
+            CameraPermission.NotAskedYet,
             cameraPermissionState(granted = false, askedBefore = false, shouldShowRationale = false),
         )
     }
 
     @Test
-    fun `si el invitado lo nego una vez se muestra el mensaje amable y se puede volver a pedir`() {
+    fun `after one denial a friendly message offers to ask again`() {
         assertEquals(
-            CameraPermission.Negado,
+            CameraPermission.Denied,
             cameraPermissionState(granted = false, askedBefore = true, shouldShowRationale = true),
         )
     }
 
     @Test
-    fun `si Android ya no deja volver a pedirlo el operador debe abrir los ajustes`() {
+    fun `when Android no longer shows the dialog the operator must open settings`() {
         assertEquals(
-            CameraPermission.NegadoPermanente,
+            CameraPermission.PermanentlyDenied,
             cameraPermissionState(granted = false, askedBefore = true, shouldShowRationale = false),
         )
     }
