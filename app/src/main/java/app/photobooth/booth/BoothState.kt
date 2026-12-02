@@ -15,9 +15,16 @@ sealed interface BoothState<out OriginalPhoto, out Sheet> {
     /** The photo is being taken (white flash) and the sheet composed. */
     data object Capturing : BoothState<Nothing, Nothing>
 
-    /** The composed [sheet], waiting for the guest to print it; saved with its [original]. */
-    data class Preview<OriginalPhoto, Sheet>(val original: OriginalPhoto, val sheet: Sheet) :
-        BoothState<OriginalPhoto, Sheet>
+    /**
+     * The composed [sheet]; saved with its [original] when it prints. It prints itself when
+     * [secondsUntilPrint] runs out. [canRetake] until the guest used their one retake.
+     */
+    data class Preview<OriginalPhoto, Sheet>(
+        val original: OriginalPhoto,
+        val sheet: Sheet,
+        val secondsUntilPrint: Int,
+        val canRetake: Boolean,
+    ) : BoothState<OriginalPhoto, Sheet>
 
     /** The sheet went to the printer: "Pick up your photo". */
     data object Printing : BoothState<Nothing, Nothing>

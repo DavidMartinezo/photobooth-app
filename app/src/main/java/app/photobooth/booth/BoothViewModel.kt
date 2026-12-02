@@ -32,6 +32,8 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     private val clock: BoothClock,
     /** Time for the group to step back and pose; operators will set it per event later. */
     private val countdownSeconds: Int = 7,
+    /** Copies printed of each sheet (1 or 2); operators will set it per event later. */
+    private val copiesPerSession: Int = 1,
     /** Where failures are reported for the developer; tests pass their own. */
     private val logError: (String, Throwable) -> Unit = { message, error -> Log.e(TAG, message, error) },
 ) : ViewModel() {
@@ -39,12 +41,32 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     private val _state = MutableStateFlow<BoothState<OriginalPhoto, Sheet>>(BoothState.Home)
     val state: StateFlow<BoothState<OriginalPhoto, Sheet>> = _state.asStateFlow()
 
-    /** Countdown and capture of the current session, cancelled if the camera fails meanwhile. */
+    /**
+     * Countdown, capture and preview of the current session; cancelled if the camera fails,
+     * the guest retakes or prints before the preview prints itself.
+     */
     private var sessionJob: Job? = null
+
+    /** Each session gets a single retake. */
+    private var retakeUsed = false
 
     /** The guest tapped "Take your photo". */
     fun startSession() {
         if (_state.value != BoothState.Home) return
+        retakeUsed = false
+        takeAndPreview()
+    }
+
+    /** The guest tapped "Retake" on the preview: the photo is discarded and taken again. */
+    fun retake() {
+        val preview = _state.value as? BoothState.Preview ?: return
+        if (!preview.canRetake) return
+        sessionJob?.cancel()
+        retakeUsed = true
+        takeAndPreview()
+    }
+
+    private fun takeAndPreview() {
         sessionJob = viewModelScope.launch {
             for (second in countdownSeconds downTo 1) {
                 _state.value = BoothState.Countdown(second)
@@ -53,12 +75,22 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
             _state.value = BoothState.Capturing
             val original = attempt(ErrorReason.Camera) { camera.takePhoto() } ?: return@launch
             val sheet = attempt(ErrorReason.Sheet) { composer.compose(original) } ?: return@launch
-            _state.value = BoothState.Preview(original, sheet)
+            for (second in AUTO_PRINT_SECONDS downTo 1) {
+                _state.value = BoothState.Preview(original, sheet, second, canRetake = !retakeUsed)
+                clock.wait(1.seconds)
+            }
+            printPreview()
         }
     }
 
-    /** The guest tapped "Print" on the preview. */
+    /** The guest tapped "Print" on the preview instead of waiting for it to print itself. */
     fun print() {
+        if (_state.value !is BoothState.Preview) return
+        sessionJob?.cancel()
+        printPreview()
+    }
+
+    private fun printPreview() {
         val preview = _state.value as? BoothState.Preview ?: return
         _state.value = BoothState.Printing
         viewModelScope.launch {
@@ -72,12 +104,13 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
     }
 
     /**
-     * Prints [sheet], but never waits longer than [PRINT_TIMEOUT]: if the printer (or its
-     * dialog) never reports back, the booth must not stay stuck in front of the guests.
+     * Prints the session's copies of [sheet], but never waits longer than [PRINT_TIMEOUT] per
+     * copy: if the printer (or its dialog) never reports back, the booth must not stay stuck
+     * in front of the guests.
      */
     private suspend fun printWithTimeout(sheet: Sheet) = coroutineScope {
-        val printing = async { printer.print(sheet) }
-        val timeout = launch { clock.wait(PRINT_TIMEOUT) }
+        val printing = async { printer.print(sheet, copiesPerSession) }
+        val timeout = launch { clock.wait(PRINT_TIMEOUT * copiesPerSession) }
         val printed = select {
             printing.onAwait { true }
             timeout.onJoin { false }
@@ -87,7 +120,7 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
         if (!printed) throw PrintTimeoutException()
     }
 
-    private class PrintTimeoutException : Exception("The printer did not answer in $PRINT_TIMEOUT")
+    private class PrintTimeoutException : Exception("The printer did not answer in time")
 
     /** The camera preview reported that the camera stopped working. */
     fun cameraFailed() {
@@ -124,6 +157,9 @@ class BoothViewModel<OriginalPhoto : Any, Sheet : Any>(
 
     private companion object {
         const val TAG = "BoothViewModel"
+
+        /** The preview prints itself after this long, so the booth never waits on a guest. */
+        const val AUTO_PRINT_SECONDS = 15
 
         /** How long "Pick up your photo" stays on screen. */
         val PICKUP_MESSAGE_DURATION = 5.seconds

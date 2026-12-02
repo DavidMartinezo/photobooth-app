@@ -7,6 +7,8 @@
 
     <!-- Session -->
     <string name="preview_print">Imprimir</string>
+    <string name="preview_retake">Repetir</string>
+    <string name="preview_prints_itself_in">Se imprime sola en %1$d s</string>
     <string name="preview_sheet_description">Tu foto, tal como se imprimirá</string>
     <string name="printing_pick_up">Recoge tu foto 😊</string>
 
