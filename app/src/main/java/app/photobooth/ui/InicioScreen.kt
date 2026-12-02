@@ -46,6 +46,7 @@ fun InicioScreen() {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .safeDrawingPadding()
+                .padding(horizontal = 24.dp)
                 .padding(bottom = 64.dp),
         )
     }
