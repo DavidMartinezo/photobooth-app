@@ -62,7 +62,7 @@ class BoothViewModelTest {
     fun `the photo taken is shown composed into a sheet`() {
         takePhoto("photo-1")
 
-        assertEquals(BoothState.Preview("sheet[photo-1]"), state)
+        assertEquals(BoothState.Preview("photo-1", "sheet[photo-1]"), state)
     }
 
     @Test
@@ -95,6 +95,17 @@ class BoothViewModelTest {
     @Test
     fun `if the camera preview fails on Home the guest sees the friendly camera error`() {
         booth.cameraFailed()
+
+        assertEquals(BoothState.Error(ErrorReason.Camera), state)
+    }
+
+    @Test
+    fun `if the camera fails during the countdown the session stops at the friendly error`() {
+        booth.startSession()
+        clock.advance()
+
+        booth.cameraFailed()
+        repeat(2) { clock.advance() }
 
         assertEquals(BoothState.Error(ErrorReason.Camera), state)
     }

@@ -47,37 +47,39 @@ fun BoothScreen() {
     val booth: BoothViewModel<Bitmap, Bitmap> = viewModel { app.newBoothViewModel() }
     val state by booth.state.collectAsStateWithLifecycle()
 
-    when (val current = state) {
-        // One branch for the three steps over the camera, so the preview isn't restarted.
-        BoothState.Home, is BoothState.Countdown, BoothState.Capturing -> CameraStage(
+    val current = state
+    // One call site for all the steps over the camera, so the preview isn't restarted.
+    if (current.showsCamera) {
+        CameraStage(
             state = current,
             camera = app.camera,
             onStart = booth::startSession,
             onCameraError = { booth.cameraFailed() },
         )
+        return
+    }
+    when (current) {
         is BoothState.Preview -> SheetPreview(sheet = current.sheet, onPrint = booth::print)
         BoothState.Printing -> FriendlyMessage(message = R.string.printing_pick_up)
-        is BoothState.Error -> when (current.reason) {
-            ErrorReason.Camera -> FriendlyMessage(
-                message = R.string.camera_error_message,
-                buttonText = R.string.try_again,
-                onButtonClick = booth::dismissError,
-            )
-            ErrorReason.Sheet -> FriendlyMessage(
-                message = R.string.sheet_error_message,
-                buttonText = R.string.try_again,
-                onButtonClick = booth::dismissError,
-            )
-            // No button: the booth goes back to Home on its own.
-            ErrorReason.Print -> FriendlyMessage(message = R.string.print_error_message)
-        }
+        is BoothState.Error -> ErrorMessage(current.reason, onTryAgain = booth::dismissError)
+        else -> Unit
+    }
+}
+
+@Composable
+private fun ErrorMessage(reason: ErrorReason, onTryAgain: () -> Unit) {
+    when (reason) {
+        ErrorReason.Camera -> FriendlyMessage(R.string.camera_error_message, R.string.try_again, onTryAgain)
+        ErrorReason.Sheet -> FriendlyMessage(R.string.sheet_error_message, R.string.try_again, onTryAgain)
+        // No button: the booth goes back to Home on its own.
+        ErrorReason.Print -> FriendlyMessage(message = R.string.print_error_message)
     }
 }
 
 /** Mirrored camera preview with what goes on top: the button, the countdown or the flash. */
 @Composable
 private fun CameraStage(
-    state: BoothState<Bitmap>,
+    state: BoothState<Bitmap, Bitmap>,
     camera: CameraController,
     onStart: () -> Unit,
     onCameraError: () -> Unit,

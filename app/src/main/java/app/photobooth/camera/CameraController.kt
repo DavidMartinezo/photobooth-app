@@ -97,6 +97,7 @@ class CameraController(context: Context) : PhotoCamera<Bitmap> {
     private fun Bitmap.rotated(degrees: Int): Bitmap {
         if (degrees == 0) return this
         val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
-        return Bitmap.createBitmap(this, 0, 0, width, height, matrix, true)
+        // Free the unrotated copy right away: two full resolution photos don't fit for long.
+        return Bitmap.createBitmap(this, 0, 0, width, height, matrix, true).also { recycle() }
     }
 }
