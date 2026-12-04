@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -55,7 +56,7 @@ fun BoothScreen() {
         return
     }
     when (current) {
-        is BoothState.Preview -> SheetPreview(sheet = current.sheet, onPrint = booth::print)
+        is BoothState.Preview -> SheetPreview(preview = current, onRetake = booth::retake, onPrint = booth::print)
         BoothState.Printing -> FriendlyMessage(message = R.string.printing_pick_up)
         is BoothState.Error -> ErrorMessage(current.reason, onTryAgain = booth::dismissError)
         else -> Unit
@@ -128,11 +129,14 @@ private fun WhiteFlash() {
     )
 }
 
-/** The sheet exactly as it will be printed (not mirrored) and the "Print" button. */
+/**
+ * The sheet exactly as it will be printed (not mirrored), the seconds until it prints itself,
+ * "Retake" while the guest still has it, and "Print".
+ */
 @Composable
-private fun SheetPreview(sheet: Bitmap, onPrint: () -> Unit) {
+private fun SheetPreview(preview: BoothState.Preview<Bitmap, Bitmap>, onRetake: () -> Unit, onPrint: () -> Unit) {
     val sizes = LocalBoothSizes.current
-    val image = remember(sheet) { sheet.asImageBitmap() }
+    val image = remember(preview.sheet) { preview.sheet.asImageBitmap() }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -150,6 +154,24 @@ private fun SheetPreview(sheet: Bitmap, onPrint: () -> Unit) {
                 .weight(1f)
                 .fillMaxWidth(),
         )
-        BigButton(text = stringResource(R.string.preview_print), onClick = onPrint)
+        Text(
+            text = stringResource(R.string.preview_prints_itself_in, preview.secondsUntilPrint),
+            fontSize = sizes.messageText,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            if (preview.canRetake) {
+                BigButton(
+                    text = stringResource(R.string.preview_retake),
+                    onClick = onRetake,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            BigButton(
+                text = stringResource(R.string.preview_print),
+                onClick = onPrint,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }

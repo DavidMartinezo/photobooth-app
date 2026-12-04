@@ -5,6 +5,9 @@ package app.photobooth.printing
  * direct IPP printing comes later.
  */
 fun interface PhotoPrinter<Sheet> {
-    /** Returns once the printer (or the print dialog) is done with [sheet]. Throws if it fails. */
-    suspend fun print(sheet: Sheet)
+    /**
+     * Prints [copies] copies of [sheet]. Returns once the printer (or the print dialog) is
+     * done with them. Throws if it fails.
+     */
+    suspend fun print(sheet: Sheet, copies: Int)
 }

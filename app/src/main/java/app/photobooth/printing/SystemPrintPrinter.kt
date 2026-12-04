@@ -27,8 +27,15 @@ class SystemPrintPrinter : PhotoPrinter<Bitmap> {
         if (this.activity === activity) this.activity = null
     }
 
-    /** Returns when the print dialog closes (printed or cancelled). */
-    override suspend fun print(sheet: Bitmap) = withContext(Dispatchers.Main) {
+    /**
+     * Opens the print dialog once per copy (Android doesn't let an app preset the number of
+     * copies); returns when the last one closes (printed or cancelled).
+     */
+    override suspend fun print(sheet: Bitmap, copies: Int) {
+        repeat(copies) { printOnce(sheet) }
+    }
+
+    private suspend fun printOnce(sheet: Bitmap) = withContext(Dispatchers.Main) {
         val activity = activity ?: error("No screen to show the print dialog on")
         val helper = PrintHelper(activity).apply {
             scaleMode = PrintHelper.SCALE_MODE_FILL

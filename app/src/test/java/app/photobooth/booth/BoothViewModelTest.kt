@@ -23,15 +23,18 @@ class BoothViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        booth = BoothViewModel(
-            camera = camera,
-            composer = FakeComposer(),
-            storage = FakeStorage(journal),
-            printer = printer,
-            clock = clock,
-            logError = { _, _ -> },
-        )
+        booth = newBooth(copiesPerSession = 1)
     }
+
+    private fun newBooth(copiesPerSession: Int) = BoothViewModel(
+        camera = camera,
+        composer = FakeComposer(),
+        storage = FakeStorage(journal),
+        printer = printer,
+        clock = clock,
+        copiesPerSession = copiesPerSession,
+        logError = { _, _ -> },
+    )
 
     @After
     fun tearDown() {
@@ -65,10 +68,69 @@ class BoothViewModelTest {
     }
 
     @Test
-    fun `the photo taken is shown composed into a sheet`() {
+    fun `the photo taken is shown composed into a sheet, with the seconds left until it prints itself`() {
         takePhoto("photo-1")
 
-        assertEquals(BoothState.Preview("photo-1", "sheet[photo-1]"), state)
+        assertEquals(preview("photo-1", secondsUntilPrint = 15), state)
+    }
+
+    private fun preview(photo: String, secondsUntilPrint: Int, canRetake: Boolean = true) =
+        BoothState.Preview(photo, "sheet[$photo]", secondsUntilPrint, canRetake)
+
+    @Test
+    fun `the preview counts down and prints the sheet by itself after 15 seconds`() {
+        takePhoto("photo-1")
+
+        repeat(14) { clock.advance() }
+        assertEquals(preview("photo-1", secondsUntilPrint = 1), state)
+        assertEquals(emptyList<String>(), journal)
+
+        clock.advance()
+        assertEquals(BoothState.Printing, state)
+        assertEquals(listOf("saved photo-1 + sheet[photo-1]", "printed sheet[photo-1]"), journal)
+    }
+
+    @Test
+    fun `the printer gets the configured number of copies`() {
+        booth = newBooth(copiesPerSession = 2)
+        takePhoto("photo-1")
+
+        booth.print()
+
+        assertEquals(listOf("saved photo-1 + sheet[photo-1]", "printed sheet[photo-1] x2"), journal)
+    }
+
+    @Test
+    fun `retaking goes back to the countdown and can only be used once per session`() {
+        takePhoto("photo-1")
+        clock.advance()
+
+        booth.retake()
+        assertEquals(BoothState.Countdown(7), state)
+
+        repeat(7) { clock.advance() }
+        camera.deliver("photo-2")
+        assertEquals(preview("photo-2", secondsUntilPrint = 15, canRetake = false), state)
+
+        booth.retake()
+        assertEquals(preview("photo-2", secondsUntilPrint = 15, canRetake = false), state)
+        repeat(15) { clock.advance() }
+        assertEquals(listOf("saved photo-2 + sheet[photo-2]", "printed sheet[photo-2]"), journal)
+    }
+
+    @Test
+    fun `the next guest gets their own retake`() {
+        takePhoto("photo-1")
+        booth.retake()
+        repeat(7) { clock.advance() }
+        camera.deliver("photo-2")
+        booth.print()
+        clock.advance() // pickup message
+        assertEquals(BoothState.Home, state)
+
+        takePhoto("photo-3")
+
+        assertEquals(preview("photo-3", secondsUntilPrint = 15, canRetake = true), state)
     }
 
     @Test

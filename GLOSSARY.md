@@ -50,6 +50,10 @@ _Avoid_: Prórroga, horas extra
 El turno de un grupo de invitados: empieza al tocar la pantalla de inicio y termina cuando su hoja se imprime o se cancela. Produce exactamente una hoja.
 _Avoid_: Toma, turno, foto
 
+**Repetir**:
+Descartar la foto de la vista previa y volver a la cuenta regresiva. Se permite una sola vez por sesión; si no, la hoja se imprime sola a los 15 s.
+_Avoid_: Reintentar, otra vez
+
 **Foto original**:
 Cada imagen tal como salió de la cámara, sin marco; una sesión tiene 1 o 3.
 _Avoid_: Captura, toma, raw
@@ -101,6 +105,7 @@ Las palabras de _Avoid_ aplican a la UI y la conversación en español, no a est
 | Hoja | `Sheet` |
 | Tira | `Strip` |
 | Copia | `Copy` |
+| Repetir | `retake` |
 | Impresión pendiente | `PendingPrint` |
 | Plantilla | `Template` |
 | Marco | `Frame` |

@@ -56,9 +56,9 @@ class FakePrinter(private val journal: MutableList<String>) : PhotoPrinter<Strin
     /** The printer (or its dialog) never reports back. */
     var hangs = false
 
-    override suspend fun print(sheet: String) {
+    override suspend fun print(sheet: String, copies: Int) {
         if (failing) throw IllegalStateException("Printer out of paper")
         if (hangs) awaitCancellation()
-        journal += "printed $sheet"
+        journal += if (copies == 1) "printed $sheet" else "printed $sheet x$copies"
     }
 }
